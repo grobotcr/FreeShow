@@ -328,6 +328,9 @@
         "recording": "Hacer clic derecho en una pantalla o ventana para iniciar una grabación."
     },
     "remote": {
+        "follow_freeshow": "Seguir a FreeShow",
+        "follow_freeshow_tip": "Muestra automáticamente el escenario seleccionado en FreeShow",
+        "following_freeshow": "Siguiendo a FreeShow",
         "projects": "Proyectos",
         "project": "Proyecto",
         "shows": "Presentaciones",

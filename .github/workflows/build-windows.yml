@@ -1,0 +1,45 @@
+name: Instalador Windows
+
+# Crea el instalador .exe de FreeShow para Windows.
+# Se ejecuta en cada push a main, o a mano desde la pestaña "Actions".
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Instalar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar setuptools
+        run: python -m pip install setuptools
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar la app
+        run: npm run build
+
+      - name: Crear el instalador
+        run: npx electron-builder --config config/building/electron-builder.local.yaml --win --publish never
+
+      - name: Subir el instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreeShow-Windows
+          path: dist/*.exe
+          if-no-files-found: error

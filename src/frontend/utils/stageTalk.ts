@@ -9,7 +9,7 @@ import { getCurrentProjectIndexes, getProjectItems } from "../components/helpers
 import { getGroupName, getLayoutRef } from "../components/helpers/show"
 import { _show } from "../components/helpers/shows"
 import { getCustomStageLabel } from "../components/stage/stage"
-import { actions, activeProject, activeShow, events, groups, media, metronome, metronomeTimer, outputs, projects, showsCache, stageShows, timeFormat, timers, variables } from "../stores"
+import { actions, activeProject, activeShow, activeStage, events, groups, media, metronome, metronomeTimer, outputs, projects, showsCache, stageShows, timeFormat, timers, variables } from "../stores"
 import { connections } from "./../stores"
 import { chatMessages, receiveChatMessage } from "../components/chat/chat"
 import { translateText } from "./language"
@@ -115,6 +115,16 @@ export const receiveSTAGE = {
         })
 
         return layout
+    },
+
+    // stage clients in "follow FreeShow" mode ask which layout is currently active in the app
+    FOLLOW: () => {
+        const layouts = get(stageShows)
+        let id = get(activeStage).id || ""
+        if (!id || !layouts[id] || layouts[id].disabled) {
+            id = Object.values(get(outputs)).find((a) => a.enabled && a.stageOutput && layouts[a.stageOutput] && !layouts[a.stageOutput].disabled)?.stageOutput || ""
+        }
+        return { id }
     },
 
     CHAT_SEND: (data: { text?: string; sender?: string; options?: any[] }) => {

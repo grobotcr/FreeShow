@@ -13,6 +13,7 @@ import {
     activeProject,
     activeScripture,
     activeShow,
+    activeStage,
     activeTimers,
     audioChannelsData,
     audioData,
@@ -223,6 +224,15 @@ export function storeSubscriber() {
     playerVideos.subscribe((data) => {
         send(OUTPUT, ["PLAYER_VIDEOS"], data)
     })
+    // STAGE "follow FreeShow": tell stage clients in follow mode which layout is active in the app
+    let lastFollowStageId = ""
+    activeStage.subscribe((data) => {
+        const id = data?.id || ""
+        if (!id || id === lastFollowStageId) return
+        lastFollowStageId = id
+        send(STAGE, ["FOLLOW"], { id })
+    })
+
     stageShows.subscribe(async (data) => {
         if (await hasNewerUpdate("LISTENER_STAGE", 50)) return
 

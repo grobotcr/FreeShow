@@ -2,7 +2,7 @@ import type { ChatMessage } from "../../../types/Chat"
 import type { Output } from "../../../types/Output"
 import type { Show } from "../../../types/Show"
 import type { StageLayout } from "../../../types/Stage"
-import { lastAttemptedLayoutId, lastAttemptedPassword, openLayout, setError, translate } from "./helpers"
+import { lastAttemptedLayoutId, lastAttemptedPassword, openLayout, setError, setFollowMode, translate } from "./helpers"
 import { send } from "./socket"
 import { _, _get, _set, _update, activeTimers, chatMessages, events, metronome, metronomeTimer, outputSlideCache, progressData, stream, timeFormat, timers, variables } from "./stores"
 
@@ -14,6 +14,14 @@ export const receiver = {
 
         const urlParams = new URLSearchParams(window.location.search)
         const pwdQuery = urlParams.get("password") || ""
+
+        // follow mode (?follow=true in the URL, or chosen before on this device)
+        const followQuery = urlParams.get("follow")
+        if (followQuery === "true" || followQuery === "1" || (followQuery === null && _get("followMode"))) {
+            setFollowMode(true)
+            return
+        }
+        if (followQuery === "false" || followQuery === "0") setFollowMode(false)
 
         if (data.length === 1) {
             openLayout(data[0].id, pwdQuery)
@@ -57,6 +65,25 @@ export const receiver = {
         _set("stageLayout", data)
     },
     SWITCH: (data: { id: string }) => openLayout(data.id),
+    // the app changed the active stage layout
+    FOLLOW: (data: { id: string }) => {
+        if (!_get("followMode")) return
+
+        const list = _get("layouts") || []
+        const exists = (layoutId: string | null) => !!layoutId && !!list.find((a) => a.id === layoutId)
+
+        let id = data?.id || ""
+        if (!exists(id)) {
+            // nothing active in the app: keep the current layout, or open the last used / first one
+            if (_get("selectedLayout")) return
+            id = localStorage.getItem("selectedLayout") || ""
+            if (!exists(id)) id = list[0]?.id || ""
+            if (!id) return
+        }
+
+        if (id === _get("selectedLayout") && _get("stageLayout") && !_get("passwordRequiredLayout")) return
+        openLayout(id)
+    },
 
     OUT: (data: Output) => {
         _set("output", data)

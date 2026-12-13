@@ -17,6 +17,15 @@ export let updateTransposed: Writable<number> = writable(1)
 export let isConnected = writable(false)
 export let layouts: Writable<{ id: string; name: string; password: boolean }[] | null> = writable(null)
 export let selectedLayout = writable("")
+// "follow FreeShow": automatically show the stage layout that is active in the app
+function getStoredFollow() {
+    try {
+        return localStorage.getItem("follow") === "true"
+    } catch (e) {
+        return false
+    }
+}
+export let followMode = writable(getStoredFollow())
 export let stageLayout: Writable<(StageLayout & { id?: string }) | null> = writable(null)
 export let passwordRequiredLayout: Writable<{ id: string; name: string } | null> = writable(null)
 
@@ -63,6 +72,7 @@ export const _ = {
     isConnected,
     layouts,
     selectedLayout,
+    followMode,
     stageLayout,
     passwordRequiredLayout,
 

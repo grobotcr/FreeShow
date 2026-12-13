@@ -41,3 +41,16 @@ export function openLayout(id: string, password?: string) {
     send("LAYOUT", { id, password: pwd })
     localStorage.setItem("selectedLayout", id)
 }
+
+export function setFollowMode(value: boolean) {
+    _set("followMode", value)
+    try {
+        if (value) localStorage.setItem("follow", "true")
+        else localStorage.removeItem("follow")
+    } catch (e) {
+        // storage not available
+    }
+
+    // ask the app which layout is active right now
+    if (value) send("FOLLOW")
+}

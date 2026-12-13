@@ -19,7 +19,10 @@ export const DEFAULT_DICTIONARY = {
         overLimit: "Maximum connections reached!"
     },
     remote: {
-        loading: "Loading..."
+        loading: "Loading...",
+        follow_freeshow: "Follow FreeShow",
+        follow_freeshow_tip: "Automatically shows the stage layout selected in FreeShow",
+        following_freeshow: "Following FreeShow"
     },
     chat: {
         chat: "Chat",

@@ -332,6 +332,9 @@
         "recording": "Right click a screen or window to start a recording."
     },
     "remote": {
+        "follow_freeshow": "Follow FreeShow",
+        "follow_freeshow_tip": "Automatically shows the stage layout selected in FreeShow",
+        "following_freeshow": "Following FreeShow",
         "projects": "Projects",
         "project": "Project",
         "shows": "Shows",

@@ -5,9 +5,9 @@
     import { requestWakeLock } from "../common/util/wakeLock"
     import Slide from "./components/Slide.svelte"
     import TtsSettings from "./components/TtsSettings.svelte"
-    import { openLayout, translate } from "./util/helpers"
+    import { openLayout, setFollowMode, translate } from "./util/helpers"
     import { initSocket } from "./util/socket"
-    import { _set, dictionary, errors, layouts, output, passwordRequiredLayout, selectedLayout, stageLayout } from "./util/stores"
+    import { _set, dictionary, errors, followMode, layouts, output, passwordRequiredLayout, selectedLayout, stageLayout } from "./util/stores"
     import { getCurrentSlideText, speakText, stopSpeech } from "./util/tts"
 
     initSocket()
@@ -57,6 +57,7 @@
         if (($layouts?.length || 0) < 2) return
 
         const currentId = $selectedLayout || $stageLayout?.id
+        setFollowMode(false)
         _set("selectedLayout", "")
 
         localStorage.removeItem("selectedLayout")
@@ -181,6 +182,16 @@
                 </div>
 
                 <div class="stage-selection-list">
+                    <button type="button" class="layout-button follow-button" on:click={() => setFollowMode(true)}>
+                        <span class="follow-text">
+                            <span class="layout-name">{translate("remote.follow_freeshow", $dictionary, "Follow FreeShow")}</span>
+                            <span class="follow-tip">{translate("remote.follow_freeshow_tip", $dictionary, "Automatically shows the stage layout selected in FreeShow")}</span>
+                        </span>
+                        <span class="lock-badge">
+                            <Icon id="refresh" size={1} white />
+                        </span>
+                    </button>
+
                     <div class="layout-buttons">
                         {#each $layouts as layout}
                             <button type="button" class="layout-button" on:click={() => openLayout(layout.id)}>
@@ -217,6 +228,9 @@
     {#if clicked}
         <div class="clicked">
             <h5 style="text-align: center;">{$stageLayout.name || "—"}</h5>
+            {#if $followMode}
+                <p class="following">{translate("remote.following_freeshow", $dictionary, "Following FreeShow")}</p>
+            {/if}
             <div style="display: flex;gap: 10px;">
                 <Button on:click={goHome} style="flex: 1;" center>
                     <Icon id="home" />
@@ -523,6 +537,32 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    .follow-button {
+        border-color: var(--secondary);
+        background: color-mix(in oklab, var(--secondary) 18%, transparent);
+    }
+    .follow-button:hover {
+        border-color: var(--secondary);
+        background: color-mix(in oklab, var(--secondary) 28%, transparent);
+    }
+    .follow-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        overflow: hidden;
+    }
+    .follow-tip {
+        font-size: 0.65em;
+        opacity: 0.7;
+        font-weight: 400;
+    }
+    .following {
+        text-align: center;
+        font-size: 0.6em;
+        color: var(--secondary);
+        margin-top: -6px;
     }
 
     .lock-badge {

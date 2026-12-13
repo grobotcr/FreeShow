@@ -1,8 +1,6 @@
 name: Release
+# (fork) solo manual: el release oficial necesita las firmas de ChurchApps
 on:
-  push:
-    branches:
-      - "main"
   workflow_dispatch:
 
 jobs:

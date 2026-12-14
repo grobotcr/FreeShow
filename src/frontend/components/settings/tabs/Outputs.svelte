@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { followActiveStageInOutputs } from "../../../utils/stageFollow"
     import { onDestroy } from "svelte"
     import { uid } from "uid"
     import { BLACKMAGIC, NDI, OMT, OUTPUT } from "../../../../types/Channels"
@@ -375,6 +376,16 @@
             <MaterialButton title="titlebar.edit" icon="edit" on:click={editStage} />
         {/if}
     </InputRow>
+    <MaterialToggleSwitch
+        label="remote.follow_freeshow"
+        title="remote.follow_freeshow_tip"
+        checked={!!currentOutput?.followActiveStage}
+        defaultValue={false}
+        on:change={(e) => {
+            updateOutput("followActiveStage", e.detail)
+            if (e.detail) followActiveStageInOutputs()
+        }}
+    />
 {:else}
     <InputRow>
         <MaterialPopupButton label="settings.active_style" value={styleId} name={$styles[styleId]?.name} icon="styles" popupId="select_style" on:change={(e) => updateOutput("style", e.detail)} allowEmpty />

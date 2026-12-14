@@ -1,6 +1,7 @@
 import { get } from "svelte/store"
 import { OUTPUT, REMOTE, STAGE } from "../../types/Channels"
 import { setStageVideoState } from "./stageTalk"
+import { followActiveStageInOutputs } from "./stageFollow"
 import { AudioPlayer } from "../audio/audioPlayer"
 import { midiInListen } from "../components/actions/midi"
 import { hidInListen } from "../components/actions/hid"
@@ -234,6 +235,7 @@ export function storeSubscriber() {
         if (!id || id === lastFollowStageId) return
         lastFollowStageId = id
         send(STAGE, ["FOLLOW"], { id })
+        followActiveStageInOutputs(id)
     })
 
     stageShows.subscribe(async (data) => {

@@ -9,6 +9,7 @@ export interface Output {
     id?: string
     hideFromPreview?: boolean
     stageOutput?: string
+    followActiveStage?: boolean // change stage layout with the active stage layout in the app
     enabled: boolean
     active: boolean
     name: string

@@ -1354,6 +1354,7 @@
         "link_to_slide": "Link to slide"
     },
     "stage": {
+        "direct_video": "Lightweight mode (devices play the video themselves)",
         "stage_layout": "Stage layout",
         "current_slide_text": "Current slide text",
         "current_slide": "Current slide",

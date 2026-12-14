@@ -16,6 +16,12 @@ import { translateText } from "./language"
 import { send } from "./request"
 import { arrayToObject, filterObjectArray, sendData, setConnectedState } from "./sendData"
 
+// STAGE lightweight video state (set by listeners)
+let stageVideoState: any = { path: "" }
+export function setStageVideoState(data: any) {
+    stageVideoState = data
+}
+
 // WIP loading different paths, might cause returned base64 to be different than it should if previous thumbnail finishes after
 export async function sendBackgroundToStage(outputId, updater = get(outputs), returnPath = false) {
     const currentOutput = updater[outputId]?.out
@@ -116,6 +122,9 @@ export const receiveSTAGE = {
 
         return layout
     },
+
+    // lightweight video: current playing background video (for newly connected clients)
+    VIDEO_STATE: () => stageVideoState,
 
     // stage clients in "follow FreeShow" mode ask which layout is currently active in the app
     FOLLOW: () => {

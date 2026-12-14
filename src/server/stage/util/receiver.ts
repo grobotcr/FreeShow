@@ -10,6 +10,8 @@ export type ReceiverKey = keyof typeof receiver
 export const receiver = {
     LAYOUTS: (data: { id: string; name: string; password: boolean }[]) => {
         _set("layouts", data)
+        // lightweight video: get the currently playing background video
+        send("VIDEO_STATE")
         if (!data.length) return
 
         const urlParams = new URLSearchParams(window.location.search)
@@ -98,6 +100,7 @@ export const receiver = {
     },
     OUT_SLIDE_CACHE: (data: any) => outputSlideCache.set(data),
     BACKGROUND: (data: any) => _set("background", data),
+    VIDEO_STATE: (data: any) => _set("videoState", { ...(data || { path: "" }), receivedAt: Date.now() }),
     MEDIA: (data: any) => _update("media", data.path, data.value),
 
     SHOW_DATA: (data: { id: string; show: Show }) => {

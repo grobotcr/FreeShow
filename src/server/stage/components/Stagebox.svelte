@@ -15,7 +15,8 @@
     import SlideProgress from "../items/SlideProgress.svelte"
     import SlideText from "../items/SlideText.svelte"
     import { _getDynamicValue } from "../util/itemHelpers"
-    import { activeTimers, background, media, output, outputSlideCache, progressData, stream, timers, variables } from "../util/stores"
+    import { activeTimers, background, media, output, outputSlideCache, progressData, stream, timers, variables, videoState } from "../util/stores"
+    import DirectVideo from "./DirectVideo.svelte"
     import MediaOutput from "./MediaOutput.svelte"
     import PreviewCanvas from "./PreviewCanvas.svelte"
     import Textbox from "./Textbox.svelte"
@@ -199,7 +200,18 @@
             {#if item.type === "current_output" || id.includes("current_output")}
                 {@const currentSource = item.currentOutput?.source || stageLayout?.settings?.output}
                 <!-- width gets squished when resized -->
-                <PreviewCanvas outputId={currentSource} capture={getStreamCapture($stream, currentSource)} />
+                {#if item.currentOutput?.directVideo !== false}
+                    <!-- lightweight: play the background file here instead of capturing the output -->
+                    <div class="direct-output">
+                        {#if $videoState?.path}
+                            <DirectVideo state={$videoState} />
+                        {:else if $background?.path}
+                            <MediaOutput path={$background.path} mediaStyle={$background.mediaStyle} />
+                        {/if}
+                    </div>
+                {:else}
+                    <PreviewCanvas outputId={currentSource} capture={getStreamCapture($stream, currentSource)} />
+                {/if}
             {:else if item.type === "slide_text" || id.includes("slide")}
                 {@const slideBackground = slideOffset === 0 ? currentBackground : slideOffset === 1 ? currentBackground.next : null}
 
@@ -359,5 +371,12 @@
         animation-duration: 600ms;
         animation-timing-function: ease-out;
         animation-fill-mode: forwards;
+    }
+
+    .direct-output {
+        position: absolute;
+        inset: 0;
+        background-color: black;
+        overflow: hidden;
     }
 </style>

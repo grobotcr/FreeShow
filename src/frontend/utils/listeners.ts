@@ -1,5 +1,6 @@
 import { get } from "svelte/store"
 import { OUTPUT, REMOTE, STAGE } from "../../types/Channels"
+import { setStageVideoState } from "./stageTalk"
 import { AudioPlayer } from "../audio/audioPlayer"
 import { midiInListen } from "../components/actions/midi"
 import { hidInListen } from "../components/actions/hid"
@@ -44,6 +45,8 @@ import {
     playerVideos,
     playingAudio,
     playingVideoState,
+    playingVideos,
+    connections,
     projects,
     refreshSlideThumbnails,
     runningActions,
@@ -363,6 +366,36 @@ export function storeSubscriber() {
 
     playingVideoState.subscribe((data) => {
         send(OUTPUT, ["PLAYING_VIDEO_STATE"], data)
+    })
+
+    // STAGE lightweight video: tell stage clients which background video plays (and where), so they can play the file themselves instead of capturing the output
+    let lastStageVideoKey = ""
+    let lastStageVideoSent = 0
+    playingVideoState.subscribe((state) => {
+        let current: any = null
+        const videos = get(playingVideos).filter((a) => (a.type || "background") === "background" && !a.isOnline && typeof a.path === "string")
+        videos.forEach((video) => {
+            ;(video.linkedOutputIds || []).forEach((outputId) => {
+                const videoState = state[`${video.path}_${outputId}`]
+                if (!videoState) return
+                if (!current || (current.paused && !videoState.paused)) current = { path: video.path, ...videoState }
+            })
+        })
+
+        const data = current
+            ? { path: current.path, currentTime: current.currentTime || 0, duration: current.duration || 0, paused: !!current.paused, loop: !!current.loop, mediaStyle: get(media)[current.path] || {} }
+            : { path: "" }
+        setStageVideoState(data)
+
+        // send on change, and about every second while a video exists (keeps clients in sync)
+        const key = `${data.path}|${current?.paused}`
+        const now = Date.now()
+        if (key === lastStageVideoKey && (!data.path || now - lastStageVideoSent < 1000)) return
+        lastStageVideoKey = key
+        lastStageVideoSent = now
+
+        if (!Object.keys(get(connections).STAGE || {}).length) return
+        send(STAGE, ["VIDEO_STATE"], data)
     })
 
     metronome.subscribe((data) => {

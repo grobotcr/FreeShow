@@ -39,6 +39,13 @@ const ioServers: { [key in ServerName]?: Server } = {}
 const STAGE_STREAM_SUBSCRIPTION_TTL = 10000
 let stageStreamSubscribers: { [socketId: string]: number } = {} // socketId: expiry time
 
+// STAGE lightweight video: the last few video paths the app reported as playing
+let allowedStageVideos: string[] = []
+function allowStageVideo(path: string) {
+    if (!path || allowedStageVideos.includes(path)) return
+    allowedStageVideos = [path, ...allowedStageVideos].slice(0, 5)
+}
+
 createServers()
 function createServers() {
     const serverList = Object.keys(serverPorts) as ServerName[]
@@ -63,6 +70,16 @@ function createServerInstance(id: ServerName) {
     })
 
     if (id === "STAGE") {
+        // lightweight video: serve only video files the app reported as playing (supports range requests for seeking)
+        app.get("/stagevideo", (req, res: Response) => {
+            const filePath = typeof req.query.path === "string" ? req.query.path : ""
+            if (!filePath || !allowedStageVideos.includes(filePath) || !doesPathExist(filePath)) {
+                res.status(404).end()
+                return
+            }
+            res.sendFile(filePath, { dotfiles: "allow" })
+        })
+
         // app.get('/show/:showId/:slideId', handleShowSlideHtmlRequest);
         // Serve media files
         // app.get('/media/:token', handleMediaRequest);
@@ -104,6 +121,7 @@ function registerIpcBridge(id: ServerName) {
     ipcMain.on(id, (_e: IpcMainEvent, msg: Message) => {
         const io = ioServers[id]
         if (!io) return
+        if (id === "STAGE" && msg?.channel === "VIDEO_STATE" && typeof (msg.data as any)?.path === "string") allowStageVideo((msg.data as any).path)
         if (msg?.id) io.to(msg.id).emit(id, msg)
         else io.emit(id, msg)
     })

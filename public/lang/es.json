@@ -1332,6 +1332,7 @@
         "link_to_slide": "Enlazar a lado"
     },
     "stage": {
+        "direct_video": "Modo ligero (el dispositivo reproduce el video)",
         "stage_layout": "Diseño de la pantalla de escenario",
         "current_slide_text": "Texto de diapositiva actual",
         "current_slide": "Diapositiva actual",

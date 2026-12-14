@@ -26,6 +26,8 @@ function getStoredFollow() {
     }
 }
 export let followMode = writable(getStoredFollow())
+// lightweight video: background video playing in the app
+export let videoState = writable<any>({ path: "" })
 export let stageLayout: Writable<(StageLayout & { id?: string }) | null> = writable(null)
 export let passwordRequiredLayout: Writable<{ id: string; name: string } | null> = writable(null)
 
@@ -73,6 +75,7 @@ export const _ = {
     layouts,
     selectedLayout,
     followMode,
+    videoState,
     stageLayout,
     passwordRequiredLayout,
 

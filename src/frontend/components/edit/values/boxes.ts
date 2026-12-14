@@ -714,7 +714,8 @@ export const itemBoxes: Box2 = {
             default: {
                 inputs: splitIntoRows([
                     { id: "currentOutput.source", type: "dropdown", value: "", values: { label: "show.source", options: "outputWindows", allowEmpty: true } },
-                    { id: "currentOutput.showLabel", type: "checkbox", value: false, values: { label: "stage.labels" } }
+                    { id: "currentOutput.showLabel", type: "checkbox", value: false, values: { label: "stage.labels" } },
+                    { id: "currentOutput.directVideo", type: "checkbox", value: true, values: { label: "stage.direct_video" } }
                 ])
             }
         }
